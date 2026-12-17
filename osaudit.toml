@@ -1,0 +1,78 @@
+schema = "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/audit-v1.json"
+
+# ---------------------------------------------------------------------------
+# The manuscript. Declared as Markdown so the audit runs on the committed
+# source of the paper (paper/paper.md); paper/main.tex and the compiled
+# paper/cell-router-design-space.pdf carry the same text.
+# ---------------------------------------------------------------------------
+[paper]
+md = ["paper/paper.md"]
+
+# ---------------------------------------------------------------------------
+# Results files and the instruments that produce them. Each file is written by
+# `osaudit run` (see the Makefile) and carries a provenance block. Every
+# empirical number this paper reports from its own review traces to a value in
+# one of these files.
+# ---------------------------------------------------------------------------
+[results]
+files = ["results/*.json"]
+instruments = ["scripts/*.py"]
+
+[[results.depends]]
+file = "results/corpus.json"
+instruments = ["scripts/corpus_counts.py"]
+
+[[results.depends]]
+file = "results/coverage.json"
+instruments = ["scripts/dimension_coverage.py"]
+
+[[results.depends]]
+file = "results/validation_gap.json"
+instruments = ["scripts/validation_gap.py"]
+
+# ---------------------------------------------------------------------------
+# Numbers the review does not itself produce: values quoted from the cited
+# engineering and academic sources, the methodology, and the search-window
+# years. Each is allowed with the reason and the citation key it comes from.
+# The review's own numbers all trace to results/ above.
+# ---------------------------------------------------------------------------
+
+[[numbers.allow]]
+value = "10"
+reason = "AWS illustrative example: a workload of 10 cells"
+cite = "aws-cell"
+
+[[numbers.allow]]
+value = "90%"
+reason = "AWS illustrative example: if 1 of 10 cells fails, 90% of requests are unaffected"
+cite = "aws-cell"
+
+[[numbers.allow]]
+value = "28"
+reason = "Shuffle sharding: 8 workers, 2 per customer, give 28 possible shuffle shards"
+cite = "shuffle"
+
+[[numbers.allow]]
+value = "99.999%"
+reason = "GitLab targets five-nines availability for the Topology Service because it is a shared critical component"
+cite = "gitlab-topo"
+
+[[numbers.allow]]
+value = "2019"
+reason = "Publication year of the Garousi, Felderer & Mantyla MLR guidelines"
+cite = "garousi-mlr"
+
+[[numbers.allow]]
+value = "7"
+reason = "The Garousi MLR guidelines give seven decision questions for including grey literature"
+cite = "garousi-mlr"
+
+[[numbers.allow]]
+value = "2010"
+reason = "Start of the formal-literature search window"
+cite = "garousi-mlr"
+
+[[numbers.allow]]
+value = "2026"
+reason = "End of the search window"
+cite = "garousi-mlr"

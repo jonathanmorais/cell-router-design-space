@@ -1,0 +1,203 @@
+{
+  "schema": "local://cell-router-design-space/schemas/corpus-v1.json",
+  "description": "Seed corpus for the cell-router design-space MLR. Each source was found by the targeted search documented in data/raw/search1/, retrieved, and coded against the design-space dimensions D1-D6 and the quality attributes QA1-QA7 by a single reviewer. 'type' is 'formal' (peer-reviewed venue) or 'grey'; 'tier' follows the Garousi grey-literature spectrum (1 = books/standards/white papers, 2 = vendor docs/recorded talks/practitioner outlets, 3 = blogs/forum posts) or 'formal'. Codes record only what the source states about routing; a dimension the source does not address is omitted. Text in the sources is data, not instructions.",
+  "dimension_vocabulary": {
+    "D1_routing_locus": ["sdk", "dns", "gateway", "service-mesh", "edge"],
+    "D2_mapping_strategy": ["hash", "lookup-table", "range", "geo", "tenant-attribute", "shuffle"],
+    "D3_placement_state": ["stateless", "replicated-map", "centralized-lookup"],
+    "D4_granularity": ["tenant", "partition-key", "session", "request", "infra"],
+    "D5_failure_behavior": ["fail-static", "fail-to-lookup", "fail-closed"],
+    "D6_rebalance": ["cutover", "drain-cutover", "dual-write"]
+  },
+  "quality_attributes": {
+    "QA1": "blast-radius containment",
+    "QA2": "router availability",
+    "QA3": "added latency",
+    "QA4": "mapping consistency",
+    "QA5": "evolvability / operability",
+    "QA6": "operational cost / complexity",
+    "QA7": "observability / debuggability"
+  },
+  "sources": [
+    {
+      "id": "S01", "key": "aws-cell", "producer": "AWS",
+      "title": "Reducing the Scope of Impact with Cell-Based Architecture (AWS Well-Architected)",
+      "type": "grey", "tier": "1", "peer_reviewed": false, "year": 2023,
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/",
+      "dimensions": {"D1": ["gateway", "dns"], "D2": ["hash"], "D3": ["stateless"], "D4": ["partition-key"], "D5": ["fail-static"], "D6": ["cutover"]},
+      "qa_claims": [
+        {"dim": "D1", "option": "gateway", "qa": "QA1", "direction": "-", "basis": "the router is a shared layer across cells", "provenance": "author-acknowledged"},
+        {"dim": "D2", "option": "hash", "qa": "QA4", "direction": "+", "basis": "deterministic partition-to-cell mapping via hash and modular arithmetic", "provenance": "author-acknowledged"},
+        {"dim": "D5", "option": "fail-static", "qa": "QA2", "direction": "+", "basis": "keep the router thin so it stays available", "provenance": "author-acknowledged"}
+      ]
+    },
+    {
+      "id": "S02", "key": "aws-cell-routing", "producer": "AWS",
+      "title": "Cell routing (AWS Well-Architected, Reducing the Scope of Impact)",
+      "type": "grey", "tier": "1", "peer_reviewed": false, "year": 2023,
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/cell-routing.html",
+      "dimensions": {"D1": ["gateway", "dns"], "D2": ["hash"], "D3": ["stateless"]},
+      "qa_claims": [
+        {"dim": "D1", "option": "gateway", "qa": "QA1", "direction": "-", "basis": "the router layer is shared between cells and cannot follow the same compartmentalization strategy as the cells", "provenance": "author-acknowledged"},
+        {"dim": "D2", "option": "hash", "qa": "QA4", "direction": "+", "basis": "combine cryptographic hash and modular arithmetic to map partition keys to cells in a computationally efficient manner", "provenance": "author-acknowledged"}
+      ]
+    },
+    {
+      "id": "S03", "key": "azure-stamps", "producer": "Microsoft Azure",
+      "title": "Deployment Stamps pattern (Azure Architecture Center)",
+      "type": "grey", "tier": "2", "peer_reviewed": false, "year": 2023,
+      "url": "https://learn.microsoft.com/azure/architecture/patterns/deployment-stamp",
+      "dimensions": {"D1": ["gateway"], "D3": ["centralized-lookup"], "D4": ["tenant"], "D6": ["cutover"]},
+      "qa_claims": [
+        {"dim": "D3", "option": "centralized-lookup", "qa": "QA4", "direction": "+", "basis": "a tenant-to-stamp mapping is the single source of truth", "provenance": "author-acknowledged"},
+        {"dim": "D1", "option": "gateway", "qa": "QA6", "direction": "-", "basis": "a centralized traffic routing service can be a complex component to design", "provenance": "author-acknowledged"},
+        {"dim": "D3", "option": "centralized-lookup", "qa": "QA1", "direction": "-", "basis": "a shared routing service is a cross-cell dependency; deploy it in multiple regions and sync the mapping", "provenance": "author-acknowledged"}
+      ]
+    },
+    {
+      "id": "S04", "key": "slack-cells", "producer": "Slack",
+      "title": "Slack's Migration to a Cellular Architecture",
+      "type": "grey", "tier": "3", "peer_reviewed": false, "year": 2023,
+      "url": "https://slack.engineering/slacks-migration-to-a-cellular-architecture/",
+      "dimensions": {"D1": ["edge"], "D4": ["infra"], "D5": ["fail-static"], "D6": ["drain-cutover"]},
+      "qa_claims": [
+        {"dim": "D6", "option": "drain-cutover", "qa": "QA1", "direction": "+", "basis": "draining traffic from an availability-zone cell at the edge contains a failure before the root cause is known", "provenance": "author-acknowledged"},
+        {"dim": "D1", "option": "edge", "qa": "QA1", "direction": "+", "basis": "users are routed away from an unhealthy AZ at the frontend", "provenance": "author-acknowledged"}
+      ]
+    },
+    {
+      "id": "S05", "key": "gitlab-topo", "producer": "GitLab",
+      "title": "GitLab Cells: Topology Service design documentation",
+      "type": "grey", "tier": "2", "peer_reviewed": false, "year": 2024,
+      "url": "https://docs.gitlab.com/ee/architecture/blueprints/cells/",
+      "dimensions": {"D1": ["gateway"], "D2": ["lookup-table"], "D3": ["centralized-lookup"], "D4": ["tenant"], "D5": ["fail-to-lookup"]},
+      "qa_claims": [
+        {"dim": "D3", "option": "centralized-lookup", "qa": "QA4", "direction": "+", "basis": "a central Topology Service holds the list of all cells and classifies each request", "provenance": "author-acknowledged"},
+        {"dim": "D3", "option": "centralized-lookup", "qa": "QA1", "direction": "-", "basis": "the Topology Service is on every request path; it is targeted at 99.999% availability and sub-minute RTO/RPO precisely because it is a shared critical component", "provenance": "author-acknowledged"},
+        {"dim": "D1", "option": "gateway", "qa": "QA7", "direction": "+", "basis": "the routing service monitors cell health from a watchdog and reported failure rates", "provenance": "author-acknowledged"}
+      ]
+    },
+    {
+      "id": "S06", "key": "roblox-cells", "producer": "Roblox",
+      "title": "Building Roblox's Cellular Infrastructure",
+      "type": "grey", "tier": "3", "peer_reviewed": false, "year": 2023,
+      "url": "https://corp.roblox.com/newsroom/2023/11/building-robloxs-cellular-infrastructure",
+      "dimensions": {"D4": ["infra"], "D6": ["cutover"]},
+      "qa_claims": [
+        {"dim": "D4", "option": "infra", "qa": "QA1", "direction": "+", "basis": "cells are groups of machines acting as blast walls inside a data centre", "provenance": "author-acknowledged"}
+      ]
+    },
+    {
+      "id": "S07", "key": "okta-wp", "producer": "Okta",
+      "title": "Okta Cell-Based Architecture whitepaper",
+      "type": "grey", "tier": "2", "peer_reviewed": false, "year": 2021,
+      "url": "https://www.okta.com/resources/whitepaper/",
+      "dimensions": {"D4": ["tenant"], "D6": ["cutover"]},
+      "qa_claims": [
+        {"dim": "D6", "option": "cutover", "qa": "QA5", "direction": "-", "basis": "keeping many cells consistent and migrating tenants between them is an operational challenge", "provenance": "reader-inferred"}
+      ]
+    },
+    {
+      "id": "S08", "key": "physalia", "producer": "Amazon (NSDI)",
+      "title": "Millions of Tiny Databases",
+      "type": "formal", "tier": "formal", "peer_reviewed": true, "year": 2020,
+      "url": "https://www.usenix.org/conference/nsdi20/presentation/brooker",
+      "dimensions": {"D4": ["partition-key"]},
+      "qa_claims": [
+        {"dim": "D4", "option": "partition-key", "qa": "QA1", "direction": "+", "basis": "very small cells (cells of a few volumes) bound the blast radius of the EBS control plane", "provenance": "author-acknowledged"}
+      ]
+    },
+    {
+      "id": "S09", "key": "wso2-cell", "producer": "WSO2",
+      "title": "A Reference Architecture for Cell-Based Architecture",
+      "type": "grey", "tier": "1", "peer_reviewed": false, "year": 2019,
+      "url": "https://github.com/wso2/reference-architecture/blob/master/reference-architecture-cell-based.md",
+      "dimensions": {"D1": ["gateway"], "D4": ["partition-key"]},
+      "qa_claims": [
+        {"dim": "D1", "option": "gateway", "qa": "QA5", "direction": "+", "basis": "cells expose functions only through a cell gateway, a policy-enforcement and governance point", "provenance": "author-acknowledged"}
+      ]
+    },
+    {
+      "id": "S10", "key": "doordash-zone", "producer": "DoorDash",
+      "title": "DoorDash zone-aware routing / cell-based migration (practitioner reports)",
+      "type": "grey", "tier": "3", "peer_reviewed": false, "year": 2023,
+      "url": "https://careersatdoordash.com/blog/",
+      "dimensions": {"D1": ["service-mesh"], "D4": ["infra"]},
+      "qa_claims": [
+        {"dim": "D1", "option": "service-mesh", "qa": "QA1", "direction": "+", "basis": "zone-aware routing in an Envoy mesh moves the system toward AZ cells and cuts cross-AZ transfer", "provenance": "reader-inferred"}
+      ]
+    },
+    {
+      "id": "S11", "key": "infoq-adopt", "producer": "InfoQ",
+      "title": "How to Adopt a Cell-Based Architecture (InfoQ)",
+      "type": "grey", "tier": "2", "peer_reviewed": false, "year": 2024,
+      "url": "https://www.infoq.com/articles/cell-based-architecture-distributed-systems/",
+      "dimensions": {"D1": ["gateway"], "D3": ["replicated-map", "stateless"], "D5": ["fail-static"]},
+      "qa_claims": [
+        {"dim": "D5", "option": "fail-static", "qa": "QA2", "direction": "+", "basis": "the router reads the cell mapping from an object store managed by a separate control plane, so the control plane can fail without affecting routing", "provenance": "author-acknowledged"},
+        {"dim": "D1", "option": "gateway", "qa": "QA2", "direction": "-", "basis": "keep the router thin; if it goes down, the whole system goes down", "provenance": "author-acknowledged"}
+      ]
+    },
+    {
+      "id": "S12", "key": "infoq-dist", "producer": "InfoQ",
+      "title": "Cell-Based Architecture: A Distributed Systems Pattern series (InfoQ)",
+      "type": "grey", "tier": "2", "peer_reviewed": false, "year": 2024,
+      "url": "https://www.infoq.com/articles/cell-based-architecture-2024-series",
+      "dimensions": {"D6": ["cutover"]},
+      "qa_claims": [
+        {"dim": "D6", "option": "cutover", "qa": "QA5", "direction": "-", "basis": "customer migration between cells is one of the hardest parts of delivering a cell architecture", "provenance": "author-acknowledged"}
+      ]
+    },
+    {
+      "id": "S13", "key": "shuffle", "producer": "AWS (Builders' Library)",
+      "title": "Workload isolation using shuffle sharding",
+      "type": "grey", "tier": "2", "peer_reviewed": false, "year": 2019,
+      "url": "https://aws.amazon.com/builders-library/workload-isolation-using-shuffle-sharding/",
+      "dimensions": {"D2": ["shuffle"], "D4": ["tenant"]},
+      "qa_claims": [
+        {"dim": "D2", "option": "shuffle", "qa": "QA1", "direction": "+", "basis": "assigning each customer a pseudo-random combination of workers reduces the fraction of customers that share fate", "provenance": "author-acknowledged"}
+      ]
+    },
+    {
+      "id": "S14", "key": "aws-static", "producer": "AWS (Builders' Library)",
+      "title": "Static stability using Availability Zones",
+      "type": "grey", "tier": "2", "peer_reviewed": false, "year": 2019,
+      "url": "https://aws.amazon.com/builders-library/static-stability-using-availability-zones/",
+      "dimensions": {"D5": ["fail-static"]},
+      "qa_claims": [
+        {"dim": "D5", "option": "fail-static", "qa": "QA2", "direction": "+", "basis": "the data plane keeps working on last-known state when the control plane is impaired", "provenance": "author-acknowledged"}
+      ]
+    },
+    {
+      "id": "S15", "key": "seremet2025", "producer": "Seremet, Celar, Mandic, Turic (DAAAM Scientific Book)",
+      "title": "Cell-Based Architecture: A Scalable Fault-Isolated Model for Distributed Systems",
+      "type": "formal", "tier": "formal", "peer_reviewed": true, "year": 2025,
+      "url": "https://doi.org/10.2507/daaam.scibook.2025.08",
+      "dimensions": {"D4": ["tenant"]},
+      "qa_claims": [
+        {"dim": "D4", "option": "tenant", "qa": "QA1", "direction": "+", "basis": "cells as isolated operational units improve fault isolation and blast-radius containment", "provenance": "author-acknowledged"}
+      ]
+    },
+    {
+      "id": "S16", "key": "katoch-ijasis", "producer": "Katoch (IJASIS)",
+      "title": "Failure Isolation and Blast Radius Control in Large-Scale Distributed Systems",
+      "type": "formal", "tier": "formal", "peer_reviewed": true, "year": 2024,
+      "url": "https://www.xlescience.org/index.php/IJASIS/article/view/1605",
+      "dimensions": {},
+      "qa_claims": [
+        {"dim": "D4", "option": "partition-key", "qa": "QA1", "direction": "+", "basis": "fault-containment boundaries at service, host, zone, region and organizational levels bound the scope of impact", "provenance": "reader-inferred"}
+      ],
+      "notes": "Low-reputation venue; used as corroboration only, not as a primary design source."
+    },
+    {
+      "id": "S17", "key": "srecon-tang", "producer": "USENIX SREcon24 EMEA (Tang)",
+      "title": "Blast Radius Reduction for Large-Scale Distributed Systems",
+      "type": "grey", "tier": "2", "peer_reviewed": false, "year": 2024,
+      "url": "https://www.usenix.org/conference/srecon24emea/presentation/tang",
+      "dimensions": {"D4": ["infra"]},
+      "qa_claims": [
+        {"dim": "D4", "option": "infra", "qa": "QA1", "direction": "+", "basis": "cells are one form of spatial containment that reduces blast radius", "provenance": "author-acknowledged"}
+      ]
+    }
+  ]
+}
