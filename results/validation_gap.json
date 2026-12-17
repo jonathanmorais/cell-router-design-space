@@ -1,0 +1,48 @@
+{
+ "design_facts_total": 17,
+ "design_facts_with_peer_reviewed_support": 2,
+ "design_facts_grey_only": 15,
+ "design_facts_grey_only_list": [
+  "D1:dns",
+  "D1:edge",
+  "D1:gateway",
+  "D1:service-mesh",
+  "D2:hash",
+  "D2:lookup-table",
+  "D2:shuffle",
+  "D3:centralized-lookup",
+  "D3:replicated-map",
+  "D3:stateless",
+  "D4:infra",
+  "D5:fail-static",
+  "D5:fail-to-lookup",
+  "D6:cutover",
+  "D6:drain-cutover"
+ ],
+ "qa_claims_total": 26,
+ "qa_claims_by_provenance": {
+  "author-acknowledged": 23,
+  "reader-inferred": 3
+ },
+ "qa_claims_by_direction": {
+  "+": 18,
+  "-": 8
+ },
+ "provenance": {
+  "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
+  "command": [
+   "python3",
+   "scripts/validation_gap.py"
+  ],
+  "cwd": ".",
+  "inputs": [
+   {
+    "path": "data/extraction",
+    "sha256": "a7c0d9efa8897e56eecfef673b3d311e1bbb1b0c5b8be41beab01c25798a8c5d"
+   }
+  ],
+  "commit": "06fd2c94ad2ab2297aa28c199dda2f1a21a42f3a",
+  "now": "2026-12-17T00:00:00Z",
+  "osaudit": "0.8.2"
+ }
+}
