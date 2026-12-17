@@ -1,0 +1,68 @@
+{
+ "coverage": {
+  "D1": {
+   "sources_addressing": 8,
+   "option_frequency": {
+    "gateway": 6,
+    "dns": 2,
+    "edge": 1,
+    "service-mesh": 1
+   }
+  },
+  "D2": {
+   "sources_addressing": 4,
+   "option_frequency": {
+    "hash": 2,
+    "lookup-table": 1,
+    "shuffle": 1
+   }
+  },
+  "D3": {
+   "sources_addressing": 5,
+   "option_frequency": {
+    "stateless": 3,
+    "centralized-lookup": 2,
+    "replicated-map": 1
+   }
+  },
+  "D4": {
+   "sources_addressing": 12,
+   "option_frequency": {
+    "tenant": 5,
+    "infra": 4,
+    "partition-key": 3
+   }
+  },
+  "D5": {
+   "sources_addressing": 5,
+   "option_frequency": {
+    "fail-static": 4,
+    "fail-to-lookup": 1
+   }
+  },
+  "D6": {
+   "sources_addressing": 6,
+   "option_frequency": {
+    "cutover": 5,
+    "drain-cutover": 1
+   }
+  }
+ },
+ "provenance": {
+  "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
+  "command": [
+   "python3",
+   "scripts/dimension_coverage.py"
+  ],
+  "cwd": ".",
+  "inputs": [
+   {
+    "path": "data/extraction",
+    "sha256": "a7c0d9efa8897e56eecfef673b3d311e1bbb1b0c5b8be41beab01c25798a8c5d"
+   }
+  ],
+  "commit": "0d0a9e61be1756f4ca73fe8a69afc676c66bc226",
+  "now": "2026-12-17T00:00:00Z",
+  "osaudit": "0.8.2"
+ }
+}
