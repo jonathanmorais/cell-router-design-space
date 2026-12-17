@@ -63,9 +63,19 @@ reason = "Publication year of the Garousi, Felderer & Mantyla MLR guidelines"
 cite = "garousi-mlr"
 
 [[numbers.allow]]
-value = "7"
-reason = "The Garousi MLR guidelines give seven decision questions for including grey literature"
-cite = "garousi-mlr"
+value = "2025"
+reason = "Publication year of the Seremet et al. cell-based-architecture book chapter"
+cite = "seremet2025"
+
+[[numbers.allow]]
+value = "53"
+reason = "Amazon Route 53 is a DNS service name, not an empirical measurement"
+cite = "aws-cell-routing"
+
+[[numbers.allow]]
+value = "25010"
+reason = "ISO/IEC 25010 standard identifier for the quality-attribute vocabulary"
+cite = "iso25010"
 
 [[numbers.allow]]
 value = "2010"

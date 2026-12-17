@@ -23,10 +23,17 @@ def main(argv):
     corpus = json.load(open(corpus_path, encoding="utf-8"))
     sources = corpus["sources"]
 
+    # Controlled vocabulary per dimension (keys like "D1_routing_locus").
+    vocab = {}
+    for key, opts in corpus.get("dimension_vocabulary", {}).items():
+        vocab[key.split("_", 1)[0]] = list(opts)
+
     coverage = {}
     for d in DIMS:
         sources_addressing = [s for s in sources if d in s.get("dimensions", {})]
-        option_freq = Counter()
+        # Start every vocabulary option at 0 so unobserved options are explicit,
+        # computed zeros (not prose), and traceable.
+        option_freq = Counter({opt: 0 for opt in vocab.get(d, [])})
         for s in sources_addressing:
             for opt in s["dimensions"][d]:
                 option_freq[opt] += 1
